@@ -36,3 +36,9 @@ lean +leanprover/lean4:v4.35.0 -t 0 -DwarningAsError=true -o CutBudget.olean Cut
 cp "$topic_root/research/cut-budget/CutBudgetObstruction.lean" .
 lean +leanprover/lean4:v4.35.0 -t 0 -DwarningAsError=true CutBudgetObstruction.lean
 ```
+
+## At most two edge sums
+
+`HaslegraveTwoSums.acyclic_of_two_sums` shows that a graph with an injective labelling whose edge sums lie in a set of size at most two has no cycle. Starting at a maximum label on any proposed cycle, the edge with the smaller sum leads to a vertex whose other cycle edge has the larger sum. That next edge would reach a label larger than the maximum.
+
+`HaslegraveTwoSums.difference_bound_of_at_most_two_sums` applies the bipartite construction to this forest. It proves the conjectured bound for every injective labelling with at most two distinct sums. Compile `CutBudget.lean` into the isolated build directory as above, then run `lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true TwoSums.lean` there.
