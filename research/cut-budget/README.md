@@ -48,3 +48,11 @@ lean +leanprover/lean4:v4.35.0 -t 0 -DwarningAsError=true CutBudgetObstruction.l
 `HaslegraveSumDegeneracy.exists_degree_lt_allowed_sums` applies to every nonempty finite vertex set. If the injective labels give edge sums in an allowed set of (kge2) integers, some vertex has degree at most (k-1) within that vertex set. If all degrees were at least (k), each vertex would realize every allowable sum. From a largest label, taking an edge with a lower sum followed by one with a higher sum would reach a still larger label.
 
 Run `lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true research/cut-budget/SumDegeneracy.lean` with the pinned Mathlib environment.
+
+## Consecutive edge sums
+
+`HaslegraveIntervalSums.difference_le_sum_of_interval` proves the fixed-label inequality when the edge sums form a nonempty interval of consecutive integers. More generally, `HaslegraveIntervalSums.difference_bound_of_sum_interval` bounds the number of differences by the size of any interval containing the sums.
+
+Translate the input labels to center that interval near zero. Then send a nonnegative label \(t\) to \(2t\) and a negative label \(t\) to \(-2t-1\). The two branches have disjoint parities. For an interval of odd size \(k\), all positive edge differences belong to \(\{1,\ldots,k\}\). For even \(k\), they belong to \(\{1,\ldots,k+1\}\setminus\{k\}\). Each permitted set has size \(k\).
+
+Run `lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true research/cut-budget/IntervalSums.lean` with the pinned Mathlib environment. The general graph conjecture remains open.
