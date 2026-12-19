@@ -42,3 +42,9 @@ lean +leanprover/lean4:v4.35.0 -t 0 -DwarningAsError=true CutBudgetObstruction.l
 `HaslegraveTwoSums.acyclic_of_two_sums` shows that a graph with an injective labelling whose edge sums lie in a set of size at most two has no cycle. Starting at a maximum label on any proposed cycle, the edge with the smaller sum leads to a vertex whose other cycle edge has the larger sum. That next edge would reach a label larger than the maximum.
 
 `HaslegraveTwoSums.difference_bound_of_at_most_two_sums` applies the bipartite construction to this forest. It proves the conjectured bound for every injective labelling with at most two distinct sums. Compile `CutBudget.lean` into the isolated build directory as above, then run `lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true TwoSums.lean` there.
+
+## Degree restriction from the number of edge sums
+
+`HaslegraveSumDegeneracy.exists_degree_lt_allowed_sums` applies to every nonempty finite vertex set. If the injective labels give edge sums in an allowed set of (kge2) integers, some vertex has degree at most (k-1) within that vertex set. If all degrees were at least (k), each vertex would realize every allowable sum. From a largest label, taking an edge with a lower sum followed by one with a higher sum would reach a still larger label.
+
+Run `lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true research/cut-budget/SumDegeneracy.lean` with the pinned Mathlib environment.
