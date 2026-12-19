@@ -64,3 +64,11 @@ Run `lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true research/cut
 Reduce the labels modulo the common step. Edges pair complementary residues, which form disjoint singleton or two-element classes. Within each class, take the quotient labels and shift one residue class far enough to preserve injectivity. The normalized sums then lie in a consecutive interval of the same size. Center and fold each class. The same finite set of permitted differences works in every class. Translate the results into disjoint blocks to preserve injectivity across classes.
 
 With the pinned Mathlib environment on `LEAN_PATH`, copy `IntervalSums.lean` and `ProgressionSums.lean` to an isolated directory and put that directory on `LEAN_PATH`. Compile `IntervalSums.lean` to `IntervalSums.olean` and then check `ProgressionSums.lean`. Lean 4.35.0 checked both files with `--trust=0 -DwarningAsError=true`.
+
+## Separate arithmetic progressions on different components
+
+A single set of $k$ possible absolute differences works whenever each connected component has its edge sums inside an arithmetic progression of length at most $k$. The initial terms and positive common differences may vary by component. Pad the shorter progressions to length $k$, apply the previous construction in each component, and translate the resulting labels into disjoint integer intervals. Translations preserve the edge differences because every edge stays within one component.
+
+`component_progressions_share_differences` works for any partition with every edge internal to one part. `difference_le_sum_of_component_progressions` proves the fixed-label inequality if the common length bound is at most the original number of distinct edge sums. It follows in particular when each nonempty local edge-sum set is an arithmetic progression, even when the union of the sets has large gaps. The unrestricted conjecture remains open.
+
+Compile `IntervalSums`, `ProgressionSums`, and `ComponentProgressions` in that order in the pinned environment. Codex developed the new gluing argument. The original additions are available under CC BY 4.0. [License](https://creativecommons.org/licenses/by/4.0/)

@@ -27,43 +27,43 @@ private theorem quotient_sum {x y start step index : ℤ} (stepPos : 0 < step)
   have hdiv := congrArg (fun a : ℤ => a / step) hmul
   simpa [Int.mul_ediv_cancel _ stepPos.ne', Int.add_mul_ediv_right _ _ stepPos.ne'] using hdiv
 
-private theorem abs_le_total {n : ℕ} (value : Fin n → ℤ) (i : Fin n) :
+private theorem abs_le_total {V : Type*} [Fintype V] (value : V → ℤ) (i : V) :
     |value i| ≤ ∑ j, |value j| :=
   Finset.single_le_sum (fun j _ => abs_nonneg (value j)) (Finset.mem_univ i)
 
 /-- An injective labelling whose edge sums lie in an arithmetic progression
 of `count` terms yields an injective labelling with at most `count`
-distinct absolute edge differences. -/
-theorem difference_bound_of_sum_progression {n : ℕ} (G : SimpleGraph (Fin n))
-    (label : Fin n → ℤ) (inj : Function.Injective label) {start step : ℤ}
-    {count : ℕ} (stepPos : 0 < step) (countPos : 0 < count)
+distinct absolute edge differences in a set depending only on `count`. -/
+theorem progression_label_in_common_differences {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (label : V → ℤ) (inj : Function.Injective label) {start step : ℤ}
+    {count : ℕ} (stepPos : 0 < step)
     (allowed : ∀ u v, G.Adj u v →
       ∃ j : ℤ, 0 ≤ j ∧ j < (count : ℤ) ∧ label u + label v = start + j * step) :
-    ∃ g : Fin n → ℤ, Function.Injective g ∧
-      Set.ncard {d : ℕ | ∃ u v, G.Adj u v ∧ (g u - g v).natAbs = d} ≤ count := by
-  let residue (u : Fin n) : ℤ := label u % step
-  let quot (u : Fin n) : ℤ := label u / step
+    ∃ g : V → ℤ, Function.Injective g ∧
+      ∀ u v, G.Adj u v → (g u - g v).natAbs ∈ permittedDifferences count := by
+  let residue (u : V) : ℤ := label u % step
+  let quot (u : V) : ℤ := label u / step
   let partner (r : ℤ) : ℤ := (start - r) % step
-  let pairKey (u : Fin n) : ℤ := min (residue u) (partner (residue u))
+  let pairKey (u : V) : ℤ := min (residue u) (partner (residue u))
   let separation : ℤ := 2 * (∑ u, |quot u|) + 1
-  let shifted (u : Fin n) : ℤ := quot u + if residue u = pairKey u then 0 else separation
+  let shifted (u : V) : ℤ := quot u + if residue u = pairKey u then 0 else separation
   let low (r : ℤ) : ℤ := (start - (r + partner r)) / step +
     if r = partner r then 0 else separation
   let center (r : ℤ) : ℤ := -((2 * low r + (count : ℤ) + 2) / 4)
-  let folded (u : Fin n) : ℤ := foldLabel (shifted u + center (pairKey u))
+  let folded (u : V) : ℤ := foldLabel (shifted u + center (pairKey u))
   let block : ℤ := (∑ u, |folded u|) + 1
-  let g (u : Fin n) : ℤ := folded u + pairKey u * block
+  let g (u : V) : ℤ := folded u + pairKey u * block
 
-  have hfold_nonneg (u : Fin n) : 0 ≤ folded u := by
+  have hfold_nonneg (u : V) : 0 ≤ folded u := by
     unfold folded foldLabel
     split <;> omega
-  have hfold_lt (u : Fin n) : folded u < block := by
+  have hfold_lt (u : V) : folded u < block := by
     have h := abs_le_total folded u
     rw [abs_of_nonneg (hfold_nonneg u)] at h
     dsimp only [block]
     omega
-  have blockPos (u : Fin n) : 0 < block := lt_of_le_of_lt (hfold_nonneg u) (hfold_lt u)
-  have hkey (u : Fin n) : g u / block = pairKey u := by
+  have blockPos (u : V) : 0 < block := lt_of_le_of_lt (hfold_nonneg u) (hfold_lt u)
+  have hkey (u : V) : g u / block = pairKey u := by
     unfold g
     rw [Int.add_mul_ediv_right _ _ (blockPos u).ne',
       Int.ediv_eq_zero_of_lt (hfold_nonneg u) (hfold_lt u), zero_add]
@@ -96,7 +96,7 @@ theorem difference_bound_of_sum_progression {n : ℕ} (G : SimpleGraph (Fin n))
           unfold pairKey at hvc ⊢
           exact (min_eq_right (le_of_not_ge (fun h => hvc (min_eq_left h).symm))).symm
         have hp : partner (residue u) = partner (residue v) := hu'.trans (hpair.trans hv'.symm)
-        have hsubtract (i : Fin n) : (start - partner (residue i)) % step = residue i := by
+        have hsubtract (i : V) : (start - partner (residue i)) % step = residue i := by
           dsimp only [partner]
           rw [Int.sub_emod, Int.emod_emod, ← Int.sub_emod]
           ring_nf
@@ -111,7 +111,7 @@ theorem difference_bound_of_sum_progression {n : ℕ} (G : SimpleGraph (Fin n))
     change residue v + quot v * step = label v at hv
     rw [← hu, ← hv, hres, hquot]
 
-  have good (u v : Fin n) (edge : G.Adj u v) :
+  have good (u v : V) (edge : G.Adj u v) :
       ((g u - g v).natAbs) ∈ permittedDifferences count := by
     obtain ⟨j, jlo, jhi, hsum⟩ := allowed u v edge
     have partnerU : partner (residue u) = residue v := partner_mod hsum
@@ -171,12 +171,23 @@ theorem difference_bound_of_sum_progression {n : ℕ} (G : SimpleGraph (Fin n))
         Finset.mem_Icc.mpr ⟨hpos, (hranges.1 evenCount).1⟩⟩
     · rename_i oddCount
       exact Finset.mem_Icc.mpr ⟨hpos, hranges.2 (by omega)⟩
+  exact ⟨g, gInj, good⟩
+
+/-- An injective labelling with sums in a progression gives at most its length
+many absolute edge differences. -/
+theorem difference_bound_of_sum_progression {n : ℕ} (G : SimpleGraph (Fin n))
+    (label : Fin n → ℤ) (inj : Function.Injective label) {start step : ℤ}
+    {count : ℕ} (stepPos : 0 < step) (countPos : 0 < count)
+    (allowed : ∀ u v, G.Adj u v →
+      ∃ j : ℤ, 0 ≤ j ∧ j < (count : ℤ) ∧ label u + label v = start + j * step) :
+    ∃ g : Fin n → ℤ, Function.Injective g ∧
+      Set.ncard {d : ℕ | ∃ u v, G.Adj u v ∧ (g u - g v).natAbs = d} ≤ count := by
+  obtain ⟨g, injG, good⟩ := progression_label_in_common_differences G label inj stepPos allowed
+  refine ⟨g, injG, ?_⟩
   have subset : {d : ℕ | ∃ u v, G.Adj u v ∧ (g u - g v).natAbs = d} ⊆
       (permittedDifferences count : Set ℕ) := by
-    intro d hd
-    obtain ⟨u, v, edge, rfl⟩ := hd
+    rintro _ ⟨u,v,edge,rfl⟩
     exact good u v edge
-  refine ⟨g, gInj, ?_⟩
   simpa only [Set.ncard_coe_finset, permittedDifferences_card countPos] using
     Set.ncard_le_ncard subset (permittedDifferences count).finite_toSet
 
