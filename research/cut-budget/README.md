@@ -56,3 +56,11 @@ Run `lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true research/cut
 Translate the input labels to center that interval near zero. Then send a nonnegative label \(t\) to \(2t\) and a negative label \(t\) to \(-2t-1\). The two branches have disjoint parities. For an interval of odd size \(k\), all positive edge differences belong to \(\{1,\ldots,k\}\). For even \(k\), they belong to \(\{1,\ldots,k+1\}\setminus\{k\}\). Each permitted set has size \(k\).
 
 Run `lean +leanprover/lean4:v4.35.0 --trust=0 -DwarningAsError=true research/cut-budget/IntervalSums.lean` with the pinned Mathlib environment. The general graph conjecture remains open.
+
+## Edge sums in an arithmetic progression
+
+`HaslegraveProgressionSums.difference_bound_of_sum_progression` bounds the number of edge differences by the length of any positive-step arithmetic progression containing the original sums. If the sums fill the progression, `HaslegraveProgressionSums.difference_le_sum_of_progression` gives the fixed-label inequality.
+
+Reduce the labels modulo the common step. Edges pair complementary residues, which form disjoint singleton or two-element classes. Within each class, take the quotient labels and shift one residue class far enough to preserve injectivity. The normalized sums then lie in a consecutive interval of the same size. Center and fold each class. The same finite set of permitted differences works in every class. Translate the results into disjoint blocks to preserve injectivity across classes.
+
+With the pinned Mathlib environment on `LEAN_PATH`, copy `IntervalSums.lean` and `ProgressionSums.lean` to an isolated directory and put that directory on `LEAN_PATH`. Compile `IntervalSums.lean` to `IntervalSums.olean` and then check `ProgressionSums.lean`. Lean 4.35.0 checked both files with `--trust=0 -DwarningAsError=true`.
