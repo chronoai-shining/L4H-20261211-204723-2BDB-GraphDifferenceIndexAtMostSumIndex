@@ -11,6 +11,7 @@ The example in the Lean file consists of a triangle and four disjoint edges. Eac
 With the repository's pinned Mathlib environment built, run from the repository root.
 
 ```sh
+topic_root=$PWD
 mathlib_path=$(cd lean/environment && lake env printenv LEAN_PATH)
 build_dir=$(mktemp -d)
 cp lean/targets/proposition/Target.lean research/cut-budget/CutBudget.lean "$build_dir/"
@@ -21,3 +22,17 @@ lean +leanprover/lean4:v4.35.0 -t 0 -DwarningAsError=true CutBudget.lean
 ```
 
 Codex developed and checked the proof. Original additions are available under CC BY 4.0. [License](https://creativecommons.org/licenses/by/4.0/)
+
+## An obstruction for every sum-minimizing labelling
+
+The new graph has vertices labelled −4 through 6, with an edge between distinct vertices whose sum is 1, 2 or 3. Lean checks that three sums are optimal, since the graph contains a triangle, and that a separate labelling gives three distinct differences.
+
+For every sum-minimizing labelling and every cut, the number of crossing sums plus the number of same-side differences is at least four. If each sum appears on the cut, the triangle supplies a same-side edge. If a sum is absent from the cut, all of its edges are on the same side. The graph has 30 oriented edges, and each of the other two sum classes has at most 11, so the missing class has at least eight orientations. Its unordered edges have distinct absolute differences because their common sum and an absolute difference determine the two labels. It therefore contributes at least four difference values.
+
+After the replay above, compile the first file to an object and run the obstruction from the same build directory.
+
+```sh
+lean +leanprover/lean4:v4.35.0 -t 0 -DwarningAsError=true -o CutBudget.olean CutBudget.lean
+cp "$topic_root/research/cut-budget/CutBudgetObstruction.lean" .
+lean +leanprover/lean4:v4.35.0 -t 0 -DwarningAsError=true CutBudgetObstruction.lean
+```
